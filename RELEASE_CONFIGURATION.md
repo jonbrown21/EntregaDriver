@@ -35,3 +35,6 @@ Additional secrets:
 The manual workflow's `startup_distribution_cleared` input records that the preceding distribution requirement has been satisfied. Production packaging validates both embedded profiles, including identity, team, expiration, distribution eligibility, and required capabilities. `--development` is only for registered local test machines and is never used by the release workflow.
 
 The release artifact is `EntregaDriver-0.1.0-beta.1.pkg`.
+
+Signing setup refuses to run outside a GitHub-hosted Actions runner. This prevents accidental access to a maintainer’s local keychains.
+The driver and manager profiles are decoded and checked for their required capabilities before the runner creates its temporary signing keychain. An incomplete profile reports the missing capability immediately.

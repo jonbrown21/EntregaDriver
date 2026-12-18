@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Prepare a temporary GitHub-hosted runner keychain. Never print credentials."""
 import base64, json, os, pathlib, plistlib, secrets, subprocess
+if os.environ.get('GITHUB_ACTIONS') != 'true' or os.environ.get('RUNNER_ENVIRONMENT') != 'github-hosted':
+    raise SystemExit('Signing setup runs only on a GitHub-hosted Actions runner; no local keychain was accessed.')
 required = ['SIGNING_P12_BASE64', 'SIGNING_P12_PASSWORD', 'APPLE_ID',
             'APPLE_APP_SPECIFIC_PASSWORD', 'APPLE_TEAM_ID']
 if 'DRIVER_PROFILE_BASE64' in os.environ:
@@ -20,6 +22,27 @@ def write(name, content):
     fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     with os.fdopen(fd, 'wb') as f: f.write(content)
     return p
+# Validate Apple capabilities before creating a keychain or importing signing keys.
+import sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / 'Installer'))
+from distribution_profile import validate_profile
+validated_profiles = {}
+for env, keyname, bundle_id, driver in [
+    ('DRIVER_PROFILE_BASE64', 'driver_profile', 'org.quicktakelab.entrega.serial', True),
+    ('MANAGER_PROFILE_BASE64', 'manager_profile', 'org.jonbrown.entrega.manager', False),
+]:
+    if os.environ.get(env):
+        try:
+            content = base64.b64decode(os.environ[env], validate=True)
+            decoded = subprocess.run(['openssl', 'cms', '-verify', '-inform', 'DER', '-noverify'],
+                                     input=content, capture_output=True)
+            if decoded.returncode:
+                raise ValueError('cannot decode the Apple provisioning profile')
+            data = plistlib.loads(decoded.stdout)
+            validate_profile(data, bundle_id, os.environ['APPLE_TEAM_ID'], driver=driver)
+            validated_profiles[keyname] = (content, data)
+        except Exception as error:
+            raise SystemExit(f'{env}: {error}') from None
 password = secrets.token_urlsafe(40)
 keychain = root / 'release.keychain-db'
 run('security','create-keychain','-p',password,str(keychain))
@@ -39,13 +62,11 @@ run('xcrun','notarytool','store-credentials','release-notary',
     '--password',os.environ['APPLE_APP_SPECIFIC_PASSWORD'],
     '--keychain',str(keychain))
 config={'keychain':str(keychain)}
-for env,keyname in [('DRIVER_PROFILE_BASE64','driver_profile'),('MANAGER_PROFILE_BASE64','manager_profile')]:
-    if os.environ.get(env):
-        profile=write(keyname+'.provisionprofile',base64.b64decode(os.environ[env],validate=True))
-        data=plistlib.loads(subprocess.check_output(['security','cms','-D','-i',str(profile)]))
-        config[keyname]=data['UUID']
-        folder=pathlib.Path.home()/'Library/Developer/Xcode/UserData/Provisioning Profiles'
-        folder.mkdir(parents=True,exist_ok=True)
-        (folder/(data['UUID']+'.provisionprofile')).write_bytes(profile.read_bytes())
+for keyname, (content, data) in validated_profiles.items():
+    profile = write(keyname + '.provisionprofile', content)
+    config[keyname] = data['UUID']
+    folder = pathlib.Path.home() / 'Library/Developer/Xcode/UserData/Provisioning Profiles'
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / (data['UUID'] + '.provisionprofile')).write_bytes(content)
 (root/'config.json').write_text(json.dumps(config))
 print('Temporary signing keychain and notarization credentials prepared.')
