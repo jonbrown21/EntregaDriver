@@ -11,3 +11,7 @@ The C++ DriverKit extension, Swift startup service, manager, and C bridge were w
 - libusb: https://github.com/libusb/libusb/releases/tag/v1.0.30 . Official source archive https://github.com/libusb/libusb/releases/download/v1.0.30/libusb-1.0.30.tar.bz2 . SHA-256 `fea36f34f9156400209595e300840767ab1a385ede1dc7ee893015aea9c6dbaf`.
 
 `Vendor/Source/libusb-1.0.30.tar.bz2` supplies the complete upstream source and notices. `Tools/build_libusb.sh` reproduces our dynamic library from it, changing only its install name to `@rpath/libusb-1.0.dylib` and adding a local ad-hoc signature. `Sources/CEntregaUSB/include/libusb.h` is the upstream public header. Both are LGPL-2.1-or-later; see `Vendor/LIBUSB-LICENSE.txt` and the source archive. The application links dynamically, and the library can be rebuilt/replaced; re-sign the local application after replacement.
+
+## Original installer notice review
+
+The original installer’s decoded TEXT2000 resource begins: “The following software license applies to Apple Serial Drivers contained in this product.” Its license is scoped to those Apple components. That text alone does not establish terms for the separate U1-D8 adapter startup image. The original manufacturer image is not covered by this project’s MIT license; it remains an external packaging input. No original Apple serial-driver executable is bundled in this project.
