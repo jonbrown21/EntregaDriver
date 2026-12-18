@@ -1,0 +1,27 @@
+name: Build public source
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build universal USB dependency
+        run: bash Tools/build_libusb_universal.sh
+      - name: Build startup service for both architectures
+        run: |
+          swift build -c release --arch arm64 --product entrega-driver
+          swift build -c release --arch x86_64 --product entrega-driver
+      - name: Build manager and serial extension without release credentials
+        run: |
+          xcodebuild -project DriverKit/EntregaSerial.xcodeproj -scheme EntregaManager -configuration Release -derivedDataPath build CODE_SIGNING_ALLOWED=NO 'ARCHS=arm64 x86_64' ONLY_ACTIVE_ARCH=NO build
+          lipo -verify_arch arm64 x86_64 build/Build/Products/Release/EntregaManager.app/Contents/MacOS/EntregaManager
+          lipo -verify_arch arm64 x86_64 build/Build/Products/Release/EntregaManager.app/Contents/Library/SystemExtensions/org.quicktakelab.entrega.serial.dext/Contents/MacOS/org.quicktakelab.entrega.serial
