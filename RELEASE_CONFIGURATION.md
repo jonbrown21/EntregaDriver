@@ -24,7 +24,7 @@ The credentials script validates required settings before preparing the runner. 
 
 ## Driver-specific settings
 
-The signing bundle also needs Developer ID Installer and its private key. Set `INSTALLER_IDENTITY` to `Developer ID Installer: Jonathan Brown (N6M8RXD2XR)`.
+Set `INSTALLER_P12_BASE64` to a separate password-protected PKCS#12 containing Developer ID Installer and its private key, using the same `SIGNING_P12_PASSWORD`. Set `INSTALLER_IDENTITY` to `Developer ID Installer: Jonathan Brown (N6M8RXD2XR)`.
 
 Additional secrets:
 

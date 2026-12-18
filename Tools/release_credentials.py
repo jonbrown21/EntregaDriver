@@ -4,7 +4,7 @@ import base64, json, os, pathlib, plistlib, secrets, subprocess
 required = ['SIGNING_P12_BASE64', 'SIGNING_P12_PASSWORD', 'APPLE_ID',
             'APPLE_APP_SPECIFIC_PASSWORD', 'APPLE_TEAM_ID']
 if 'DRIVER_PROFILE_BASE64' in os.environ:
-    required += ['DRIVER_PROFILE_BASE64', 'MANAGER_PROFILE_BASE64']
+    required += ['DRIVER_PROFILE_BASE64', 'MANAGER_PROFILE_BASE64', 'INSTALLER_P12_BASE64']
 missing = [name for name in required if not os.environ.get(name, '').strip()]
 if missing:
     raise SystemExit('Missing GitHub release settings: ' + ', '.join(missing))
@@ -27,6 +27,9 @@ run('security','unlock-keychain','-p',password,str(keychain))
 run('security','set-keychain-settings','-lut','21600',str(keychain))
 certificates = write('certificates.p12',base64.b64decode(os.environ['SIGNING_P12_BASE64'],validate=True))
 run('security','import',str(certificates),'-k',str(keychain),'-P',os.environ['SIGNING_P12_PASSWORD'],'-T','/usr/bin/codesign','-T','/usr/bin/pkgbuild','-T','/usr/bin/productsign')
+if os.environ.get('INSTALLER_P12_BASE64'):
+    installer = write('installer.p12', base64.b64decode(os.environ['INSTALLER_P12_BASE64'], validate=True))
+    run('security','import',str(installer),'-k',str(keychain),'-P',os.environ['SIGNING_P12_PASSWORD'],'-T','/usr/bin/pkgbuild','-T','/usr/bin/productsign')
 run('security','set-key-partition-list','-S','apple-tool:,apple:,codesign:','-s','-k',password,str(keychain))
 # Only ephemeral GitHub-hosted runners call this script.
 run('security','list-keychains','-d','user','-s',str(keychain))

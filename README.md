@@ -22,14 +22,14 @@ Your peripheral still needs the right cable, serial settings, and compatible app
 
 Check [Releases](https://github.com/jonbrown21/EntregaDriver/releases) for installers. **A public notarized installer is not available yet.** Source is available; distribution signing, startup-data redistribution terms, and final package validation remain unfinished.
 
-The complete installer is designed to install the driver, its manager, and the automatic adapter startup service together:
+The installer includes the driver and Entrega Driver Manager:
 
 1. Install the EntregaDriver package.
 2. Open **Entrega Driver Manager** and follow its approval guide in System Settings.
 3. Connect the U1-D8. The manager reports when its serial port is available.
 4. Select that port in your serial application and use the settings required by your peripheral.
 
-Adapter startup happens automatically inside the driver package. There is no separate initialization command to run. The original hardware loads its operating code into temporary RAM after USB power loss; this does not flash or permanently alter the adapter.
+Once installed and approved, the driver prepares the adapter automatically whenever you connect it.
 
 ## Beta compatibility
 
