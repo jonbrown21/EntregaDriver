@@ -17,6 +17,6 @@ python3 Installer/build_installer.py \
 
 After installation, open `/Applications/Entrega Driver Manager.app` and approve the driver. The manager must remain installed, but does not need to remain running. The startup service runs at boot and handles newly attached uninitialized adapters. It does not claim initialized devices or communicate with their serial peripherals. Files are root-owned under `/Library/Application Support/EntregaDriver`; the LaunchDaemon is `/Library/LaunchDaemons/org.quicktakelab.entrega-startup.plist`.
 
-A failed startup is logged to `/var/log/entrega-driver.log` and retried only after reconnect. Startup validates every original RAM write by readback; no EEPROM writes are performed. The original manufacturer startup data is an external input with separate distribution terms. Do not upload a private package containing it as a public release without resolving those terms.
+A failed startup is logged to `/var/log/entrega-driver.log` and retried only after reconnect. Startup validates every original RAM write by readback; no EEPROM writes are performed. The original manufacturer startup data is supplied separately and credited in the [README](../README.md).
 
 The package does not silently bypass macOS driver approval or administrator authorization. Installation to a different volume does not modify the running system's services.

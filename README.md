@@ -60,7 +60,11 @@ See [Building EntregaDriver](BUILDING.md) for source builds, [installer document
 
 ## Attribution and license
 
-New code is [MIT licensed](LICENSE). The USB startup helper uses [libusb](https://libusb.info/), LGPL-2.1-or-later; its complete source and license accompany the installed dynamic library. USB behavior was researched from the original Entrega/PortGear host driver. Linux's `keyspan_pda` implementation informed early research but its alternate firmware is not this driver's working transport. See [provenance](PROVENANCE.md).
+EntregaDriver is a free, independent hobbyist project that helps owners use existing Entrega U1-D8 adapters on modern Macs.
+
+Original adapter startup code and host-driver references come from **Entrega / PortGear / Xircom**. Credit belongs to their original authors. The installer uses the original adapter startup code unchanged; this project does not manufacture or reproduce the adapter hardware. The [original PortGear installer](https://www.macintoshrepository.org/39754-portgear-installer) is preserved by Macintosh Repository.
+
+New project code is [MIT licensed](LICENSE); that license does not relicense the original manufacturer component. The USB startup helper uses [libusb](https://libusb.info/), LGPL-2.1-or-later; its complete source and license accompany the installed dynamic library. Linux's `keyspan_pda` implementation informed early research but its alternate firmware is not used. See [provenance](PROVENANCE.md).
 
 [TakeTwo](https://github.com/jonbrown21/TakeTwo) is a separate photo-transfer application and one client of this serial driver.
 
