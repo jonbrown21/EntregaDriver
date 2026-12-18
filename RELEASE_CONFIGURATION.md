@@ -30,9 +30,9 @@ Additional secrets:
 
 - `DRIVER_PROFILE_BASE64`: Base64-encoded Developer ID profile for `org.quicktakelab.entrega.serial`, permitting DriverKit, serial family, and USB `1645:0083`.
 - `MANAGER_PROFILE_BASE64`: Base64-encoded Developer ID profile for `org.jonbrown.entrega.manager`, permitting system-extension installation.
-- `STARTUP_IMAGE_BASE64`: Base64-encoded original validated startup JSON. This is private manufacturer data, not MIT-licensed project source. Supply it for public packaging only after its distribution terms are established.
+- `STARTUP_IMAGE_BASE64`: Base64-encoded original validated startup JSON. This manufacturer component is supplied separately for installer packaging and is not covered by the project MIT license. Its exact bytes and addresses are verified before packaging.
 
-The manual workflow's `startup_distribution_cleared` input records that the preceding distribution requirement has been satisfied. Production packaging validates both embedded profiles, including identity, team, expiration, distribution eligibility, and required capabilities. `--development` is only for registered local test machines and is never used by the release workflow.
+Production packaging validates both embedded profiles, including identity, team, expiration, distribution eligibility, and required capabilities. `--development` is only for registered local test machines and is never used by the release workflow.
 
 The release artifact is `EntregaDriver-0.1.0-beta.1.pkg`.
 

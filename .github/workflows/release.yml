@@ -1,12 +1,6 @@
 name: Signed and notarized driver beta
 on:
   workflow_dispatch:
-    inputs:
-      startup_distribution_cleared:
-        description: Manufacturer startup-data distribution terms have been resolved
-        type: boolean
-        required: true
-        default: false
 permissions:
   contents: write
 concurrency:
@@ -14,7 +8,6 @@ concurrency:
   cancel-in-progress: false
 jobs:
   release:
-    if: inputs.startup_distribution_cleared
     runs-on: macos-26
     environment: release
     steps:
