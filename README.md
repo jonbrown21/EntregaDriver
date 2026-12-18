@@ -20,7 +20,9 @@ Your peripheral still needs the right cable, serial settings, and compatible app
 
 ## Download and setup
 
-Check [Releases](https://github.com/jonbrown21/EntregaDriver/releases) for installers. **A public notarized installer is not available yet.** The source is available now while installer release work is completed.
+**[Download 0.1.0 beta 1 — development PKG](https://github.com/jonbrown21/EntregaDriver/releases/download/v0.1.0-beta.1/EntregaDriver-0.1.0-beta.1-development.pkg)** · [Release notes](https://github.com/jonbrown21/EntregaDriver/releases/tag/v0.1.0-beta.1)
+
+The installer is Developer ID Installer signed but **not notarized**. Its manager and driver have development profiles limited to registered test Macs. Administrator approval does not add another Mac to those profiles. On other Macs, use your own development signing and profiles following [BUILDING.md](BUILDING.md). A generally installable distribution package will be a separate release once its profiles are available.
 
 The installer includes the driver and Entrega Driver Manager:
 
