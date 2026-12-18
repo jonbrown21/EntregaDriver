@@ -1,23 +1,41 @@
 <p align="center"><img src="DriverKit/Manager/Entrega.png" width="160" alt="Entrega U1-D8"></p>
 <h1 align="center">EntregaDriver</h1>
 <p align="center">
+<a href="https://github.com/jonbrown21/EntregaDriver/actions/workflows/build.yml"><img src="https://github.com/jonbrown21/EntregaDriver/actions/workflows/build.yml/badge.svg" alt="Build public source"></a>
 <img src="https://img.shields.io/badge/status-0.1.0_beta-orange" alt="Beta">
 <img src="https://img.shields.io/badge/platform-macOS-blue" alt="macOS">
 <img src="https://img.shields.io/badge/architecture-arm64%20%2B%20x86__64-blue" alt="Universal binary">
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT"></a>
 </p>
 
-A standalone macOS serial driver for the **Entrega U1-D8 USB to Mini-DIN-8 adapter**. It publishes ordinary `/dev/cu.*` and `/dev/tty.*` serial devices through Apple's USBSerialDriverKit. Applications use the normal serial APIs; TakeTwo is not required to use or keep the port running.
+Have an **Entrega U1-D8** tucked away with your old Mac cables? EntregaDriver gives this USB-to-Mini-DIN-8 adapter a standard serial port on modern macOS.
 
-**Beta status:** native port creation, POSIX configuration, and two-way QuickTake 150 transfers have been verified on an Apple Silicon Mac running macOS 27.2.1. A unified local installer is built. Public notarized distribution is pending the DriverKit distribution profile, release validation, and resolution of the manufacturer startup-data distribution terms. No public ready-to-install binary is advertised yet.
+Use it with software that talks to serial devices. [TakeTwo](https://github.com/jonbrown21/TakeTwo), a photo-transfer app for Apple QuickTake cameras, is one example—not a requirement. The driver operates independently of the photo app.
 
-## Installation experience
+## Is this the driver for your adapter?
 
-The complete package installs **Entrega Driver Manager**, the embedded serial extension, and the adapter's automatic startup service. Open the manager once and approve Entrega Serial under **System Settings → General → Login Items & Extensions → Driver Extensions**. After approval, connect the adapter and select its serial port in your application.
+This project supports the **Entrega U1-D8**. It is not a universal driver for every USB-to-serial chipset or every Entrega model. If you have an FTDI, Prolific, Keyspan, or another adapter, use the macOS driver appropriate to that product instead; you do not need this package to try TakeTwo with another working serial adapter.
 
-No camera application or manual initialization command is part of normal use. The adapter's manufacturer-designed startup loads volatile RAM after USB power loss; it does not flash EEPROM or permanently modify the adapter. This is handled internally by the installed driver service. Once initialized, the service leaves the adapter to the serial extension.
+Your peripheral still needs the right cable, serial settings, and compatible application. Providing a serial port does not replace printer software, modem software, or a camera-transfer app.
 
-A printer, modem, camera, or other peripheral still needs compatible software, wiring, and serial settings. A serial adapter does not identify every attached device or translate its application protocol automatically.
+## Download and setup
+
+Check [Releases](https://github.com/jonbrown21/EntregaDriver/releases) for installers. **A public notarized installer is not available yet.** Source is available; distribution signing, startup-data redistribution terms, and final package validation remain unfinished.
+
+The complete installer is designed to install the driver, its manager, and the automatic adapter startup service together:
+
+1. Install the EntregaDriver package.
+2. Open **Entrega Driver Manager** and follow its approval guide in System Settings.
+3. Connect the U1-D8. The manager reports when its serial port is available.
+4. Select that port in your serial application and use the settings required by your peripheral.
+
+Adapter startup happens automatically inside the driver package. There is no separate initialization command to run. The original hardware loads its operating code into temporary RAM after USB power loss; this does not flash or permanently alter the adapter.
+
+## Beta compatibility
+
+The driver targets macOS 13 and later, with Apple Silicon and Intel builds. Physical verification so far is on **Apple Silicon running macOS 27.2.1**. Other systems and peripherals need further testing.
+
+Native serial-port creation and two-way QuickTake 150 transfers have succeeded. The latest flow-control and status-reporting changes have offline test coverage but have not yet been verified electrically on attached hardware. See the details below before relying on the beta for a particular device.
 
 ## Compatibility and verification
 
@@ -36,20 +54,9 @@ A printer, modem, camera, or other peripheral still needs compatible software, w
 | Cold plug after installing the unified package | Final physical acceptance pending |
 | Other Entrega models / generic printer or modem interoperability | Not tested |
 
-## Build
+## Build and contribute
 
-Use a current Xcode with DriverKit and Icon Composer support. The production startup service has no Python dependency; Python 3 is used for build-time packaging and optional extraction only.
-
-```sh
-bash Tools/build_libusb_universal.sh
-swift build -c release
-xcodebuild -project DriverKit/EntregaSerial.xcodeproj \
-  -scheme EntregaManager -configuration Debug build
-```
-
-Development signing requires your team and an appropriate DriverKit development profile. The checked-in configuration names the original development profile; override signing settings for your own team. Release configuration uses `ENTREGA_DRIVER_PROFILE` and `ENTREGA_MANAGER_PROFILE` rather than development profiles.
-
-See [installer instructions](Installer/README.md) for the unified package and [release requirements](RELEASE_PLAN.md) for signing and notarization. Manufacturer startup bytes are deliberately not present in this repository. The original image is a separate packaging input validated by checksum; it is not licensed under this project's MIT license.
+See [Building EntregaDriver](BUILDING.md) for source builds, [installer documentation](Installer/README.md) for packaging, and [release configuration](RELEASE_CONFIGURATION.md) for maintainer signing setup. End users will not need Xcode or these build steps to use a released installer.
 
 ## Attribution and license
 
