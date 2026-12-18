@@ -24,4 +24,4 @@ jobs:
         run: |
           xcodebuild -project DriverKit/EntregaSerial.xcodeproj -scheme EntregaManager -configuration Release -derivedDataPath build CODE_SIGNING_ALLOWED=NO 'ARCHS=arm64 x86_64' ONLY_ACTIVE_ARCH=NO build
           python3 -c 'import subprocess, sys; actual=set(subprocess.check_output(["lipo", "-archs", sys.argv[1]], text=True).split()); assert {"arm64", "x86_64"} <= actual, actual' build/Build/Products/Release/EntregaManager.app/Contents/MacOS/EntregaManager
-          python3 -c 'import subprocess, sys; actual=set(subprocess.check_output(["lipo", "-archs", sys.argv[1]], text=True).split()); assert {"arm64", "x86_64"} <= actual, actual' build/Build/Products/Release/EntregaManager.app/Contents/Library/SystemExtensions/org.quicktakelab.entrega.serial.dext/Contents/MacOS/org.quicktakelab.entrega.serial
+          python3 -c 'import subprocess, sys; actual=set(subprocess.check_output(["lipo", "-archs", sys.argv[1]], text=True).split()); assert {"arm64", "x86_64"} <= actual, actual' build/Build/Products/Release/EntregaManager.app/Contents/Library/SystemExtensions/org.quicktakelab.entrega.serial.dext/org.quicktakelab.entrega.serial

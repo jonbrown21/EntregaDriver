@@ -60,14 +60,15 @@ def main():
             signature = subprocess.check_output(["codesign", "-dv", "--verbose=4", str(bundle)], stderr=subprocess.STDOUT).decode()
             assert "Authority=Developer ID Application:" in signature, "Distribution requires Developer ID signatures"
             assert "runtime" in signature, "Distribution requires hardened runtime"
-            info = plistlib.loads((bundle / "Contents/Info.plist").read_bytes())
+            contents = bundle if bundle == dext else bundle / "Contents"
+            info = plistlib.loads((contents / "Info.plist").read_bytes())
             signed = plistlib.loads(subprocess.check_output(
                 ["codesign", "-d", "--entitlements", ":-", str(bundle)], stderr=subprocess.DEVNULL))
             team = signed.get("com.apple.developer.team-identifier")
             if not team:
                 raise SystemExit("Signed bundle is missing its team identifier")
             profile = plistlib.loads(subprocess.check_output(
-                ["security", "cms", "-D", "-i", str(bundle / "Contents/embedded.provisionprofile")]))
+                ["security", "cms", "-D", "-i", str(contents / "embedded.provisionprofile")]))
             validate_profile(profile, info["CFBundleIdentifier"], team, driver=(bundle == dext))
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="entrega-package-") as temporary:
