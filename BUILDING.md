@@ -1,5 +1,7 @@
 # Building EntregaDriver
 
+These instructions compile the source. They do not make the existing downloadable development package work on another Mac. To run a locally built driver, the developer must sign both the manager and driver with their own team and appropriate development profiles that include the test Mac. That produces a different signed build. Entering an administrator password approves activation; it does not change which Macs a provisioning profile authorizes.
+
 Use a current Xcode with DriverKit and Icon Composer support. The production startup service has no Python dependency; Python 3 is used for build-time packaging and optional extraction only.
 
 ```sh
@@ -18,7 +20,7 @@ See [installer instructions](Installer/README.md) for the unified package and [r
 
 The **Build public source** workflow compiles the public checkout for Apple Silicon and Intel without signing credentials, private startup data, or attached hardware. A successful build confirms compilation, not hardware behavior or notarization.
 
-The separate, manually started **Signed and notarized driver beta** workflow signs on a GitHub-hosted Mac, submits the package to Apple's notary service using an **app-specific password**, staples the accepted ticket, verifies it with Gatekeeper, and publishes the verified result as a GitHub prerelease. No App Store Connect API key is used. Notarization reports are retained as workflow artifacts, including Apple's rejection details when available. Signing material is removed from the temporary runner keychain when the job ends.
+The separate, manually started **Signed and notarized driver beta** workflow signs on a GitHub-hosted Mac, submits the package to Apple's notary service using an **app-specific password**, staples the accepted ticket, verifies it with Gatekeeper, and publishes the verified result as a GitHub release. No App Store Connect API key is used. Notarization reports are retained as workflow artifacts, including Apple's rejection details when available. Signing material is removed from the temporary runner keychain when the job ends.
 
 Maintainer setup is documented in [the release configuration](RELEASE_CONFIGURATION.md). An unsigned CI build or locally signed development installer is not a notarized public release.
 
