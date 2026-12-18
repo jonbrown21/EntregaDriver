@@ -12,4 +12,4 @@ Outstanding before a public binary release:
 - Install the complete package with administrator authorization, approve the extension, physically unplug/replug the adapter, and verify the serial port with TakeTwo closed.
 - Physical coverage of the implemented RTS/CTS, standard XON/XOFF and modem-status paths beyond offline firmware mapping. Optional automatic DTR/DSR, custom software-flow characters, FIFO purge and programmable latency remain explicitly unsupported.
 
-The release workflow is manual, signs and notarizes supplied production artifacts, and creates a draft prerelease. Keep the draft unpublished until acceptance is complete. Private images, signing material, personal camera files, research captures, test scripts, and AI instruction files do not belong in the repositories.
+The release workflow is manual, signs and notarizes supplied production artifacts, and publishes the prerelease only after notarization, stapling, and Gatekeeper checks succeed. Resolve the requirements above before dispatching it. Private images, signing material, personal camera files, research captures, test scripts, and AI instruction files do not belong in the repositories.
