@@ -4,4 +4,6 @@ Build 6 adds RTS/CTS, fixed-character XON/XOFF, CTS/DSR/RI/DCD input status, and
 
 Earlier serial builds have been physically tested on Apple Silicon with macOS 27.2.1. Intel, older macOS releases, additional peripheral types, and complete flow-control/modem support are not verified. See the README for the precise support boundary.
 
-Draft: do not publish until the production DriverKit profile, notarization, startup-data distribution terms, and unified-install/cold-plug acceptance are complete.
+Install the PKG, open **Entrega Driver Manager**, and follow the macOS driver approval guide. Connect your U1-D8 and select its serial port in your application. Adapter startup is automatic; no separate command is required.
+
+This is an early beta. Use at your own risk. Keep backups of valuable data.

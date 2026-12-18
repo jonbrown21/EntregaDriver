@@ -19,6 +19,12 @@ def run(*args):
     subprocess.run([str(a) for a in args], check=True)
 
 
+def validate_architectures(binary):
+    architectures = set(subprocess.check_output(["lipo", "-archs", str(binary)], text=True).split())
+    if not {"arm64", "x86_64"}.issubset(architectures):
+        raise ValueError(f"Universal installer requires arm64 and x86_64 in {binary.name}; found {sorted(architectures)}")
+
+
 def validate_image(path):
     records = json.loads(path.read_text())
     assert len(records) == 300, "Wrong startup record count"
@@ -55,6 +61,10 @@ def main():
     run("codesign", "--verify", "--deep", "--strict", manager)
     dext = manager / "Contents/Library/SystemExtensions/org.quicktakelab.entrega.serial.dext"
     assert dext.is_dir(), "Manager must embed the Entrega serial driver"
+    for bundle, contents in ((manager, manager / "Contents"), (dext, dext)):
+        info = plistlib.loads((contents / "Info.plist").read_bytes())
+        executable = contents / "MacOS" / info["CFBundleExecutable"] if bundle == manager else contents / info["CFBundleExecutable"]
+        validate_architectures(executable)
     if not args.development:
         for bundle in (dext, manager):
             signature = subprocess.check_output(["codesign", "-dv", "--verbose=4", str(bundle)], stderr=subprocess.STDOUT).decode()
@@ -99,6 +109,7 @@ def main():
         shutil.copy2(root / "Vendor/Source/libusb-1.0.30.tar.bz2", licenses)
         for name in ("libusb-1.0.dylib", "entrega-driver"):
             binary = support / name
+            validate_architectures(binary)
             binary.chmod(0o755)
             run("codesign", "--force", "--options", "runtime", "--timestamp", "--sign", args.application_identity, *keychain_args, binary)
             run("codesign", "--verify", "--strict", binary)
