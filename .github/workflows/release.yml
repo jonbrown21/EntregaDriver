@@ -1,0 +1,58 @@
+name: Signed and notarized driver beta
+on:
+  workflow_dispatch:
+    inputs:
+      startup_distribution_cleared:
+        description: Manufacturer startup-data distribution terms have been resolved
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: release-beta
+  cancel-in-progress: false
+jobs:
+  release:
+    if: inputs.startup_distribution_cleared
+    runs-on: macos-26
+    environment: release
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare signing and distribution profiles
+        env:
+          SIGNING_P12_BASE64: ${{ secrets.SIGNING_P12_BASE64 }}
+          SIGNING_P12_PASSWORD: ${{ secrets.SIGNING_P12_PASSWORD }}
+          NOTARY_API_KEY: ${{ secrets.NOTARY_API_KEY }}
+          NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+          NOTARY_ISSUER_ID: ${{ secrets.NOTARY_ISSUER_ID }}
+          DRIVER_PROFILE_BASE64: ${{ secrets.DRIVER_PROFILE_BASE64 }}
+          MANAGER_PROFILE_BASE64: ${{ secrets.MANAGER_PROFILE_BASE64 }}
+        run: python3 Tools/release_credentials.py
+      - name: Build production driver
+        env:
+          APPLICATION_IDENTITY: ${{ vars.APPLICATION_IDENTITY }}
+          INSTALLER_IDENTITY: ${{ vars.INSTALLER_IDENTITY }}
+          STARTUP_IMAGE_BASE64: ${{ secrets.STARTUP_IMAGE_BASE64 }}
+        run: |
+          bash Tools/build_libusb_universal.sh
+          python3 - <<'PY'
+          import base64,json,os,pathlib,subprocess
+          c=json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'release-signing/config.json').read_text())
+          image=pathlib.Path(os.environ['RUNNER_TEMP'])/'release-signing/OriginalU1D8.json'
+          image.write_bytes(base64.b64decode(os.environ['STARTUP_IMAGE_BASE64'],validate=True))
+          subprocess.run(['xcodebuild','-project','DriverKit/EntregaSerial.xcodeproj','-scheme','EntregaManager','-configuration','Release','-derivedDataPath','build','ENTREGA_DRIVER_PROFILE='+c['driver_profile'],'ENTREGA_MANAGER_PROFILE='+c['manager_profile'],'CODE_SIGN_IDENTITY='+os.environ['APPLICATION_IDENTITY'],'build'],check=True)
+          subprocess.run(['python3','Installer/build_installer.py','--manager','build/Build/Products/Release/EntregaManager.app','--startup-image',str(image),'--application-identity',os.environ['APPLICATION_IDENTITY'],'--installer-identity',os.environ['INSTALLER_IDENTITY'],'--keychain',c['keychain'],'--output','dist/EntregaDriver-0.1.0-beta.1.pkg'],check=True)
+          PY
+          python3 Tools/notarize.py dist/EntregaDriver-0.1.0-beta.1.pkg --keychain "$RUNNER_TEMP/release-signing/release.keychain-db"
+          shasum -a 256 dist/*.pkg > dist/SHA256SUMS.txt
+      - name: Create draft prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.1.0-beta.1 dist/*.pkg dist/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --prerelease --title 'EntregaDriver 0.1.0 beta 1' --notes-file RELEASE_NOTES.md
+      - name: Remove temporary signing material
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/release-signing/release.keychain-db" || true
+          rm -rf "$RUNNER_TEMP/release-signing"
