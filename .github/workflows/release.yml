@@ -46,7 +46,7 @@ jobs:
           subprocess.run(['python3','Installer/build_installer.py','--manager','build/Build/Products/Release/EntregaManager.app','--startup-image',str(image),'--application-identity',os.environ['APPLICATION_IDENTITY'],'--installer-identity',os.environ['INSTALLER_IDENTITY'],'--keychain',c['keychain'],'--output','dist/EntregaDriver-0.1.0-beta.1.pkg'],check=True)
           PY
           python3 Tools/notarize.py dist/EntregaDriver-0.1.0-beta.1.pkg --keychain "$RUNNER_TEMP/release-signing/release.keychain-db"
-          shasum -a 256 dist/*.pkg > dist/SHA256SUMS.txt
+          (cd dist && shasum -a 256 *.pkg > SHA256SUMS.txt)
       - name: Create draft prerelease
         env:
           GH_TOKEN: ${{ github.token }}
