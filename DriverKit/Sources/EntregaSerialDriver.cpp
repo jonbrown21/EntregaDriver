@@ -7,7 +7,7 @@
 #include "InterruptStatus.hpp"
 #include "FlowControl.hpp"
 #define super IOUserUSBSerial
-struct EntregaSerialDriver_IVars { IOUSBHostInterface* interface; uint32_t clock; };
+struct EntregaSerialDriver_IVars { IOUSBHostInterface* interface; uint32_t clock; uint32_t modemStatus; };
 
 static kern_return_t command(IOUSBHostInterface* interface, uint8_t request, uint16_t value) {
     if (!interface) return kIOReturnNotReady;
@@ -39,6 +39,7 @@ kern_return_t IMPL(EntregaSerialDriver, Stop) {
     return Stop(provider, SUPERDISPATCH);
 }
 kern_return_t IMPL(EntregaSerialDriver, HwActivate) {
+    __atomic_store_n(&ivars->modemStatus, 0, __ATOMIC_RELEASE);
     auto result = HwActivate(SUPERDISPATCH);
     if (result != kIOReturnSuccess) return result;
     IOBufferMemoryDescriptor* data = nullptr;
@@ -57,7 +58,11 @@ kern_return_t IMPL(EntregaSerialDriver, HwActivate) {
     if (result != kIOReturnSuccess) HwDeactivate(SUPERDISPATCH);
     return result;
 }
-kern_return_t IMPL(EntregaSerialDriver, HwDeactivate) { return HwDeactivate(SUPERDISPATCH); }
+kern_return_t IMPL(EntregaSerialDriver, HwDeactivate) {
+    auto result = HwDeactivate(SUPERDISPATCH);
+    __atomic_store_n(&ivars->modemStatus, 0, __ATOMIC_RELEASE);
+    return result;
+}
 kern_return_t IMPL(EntregaSerialDriver, HwProgramUART) {
     Entrega::UARTConfiguration value;
     if (!Entrega::configuration(ivars->clock, baudRate, nDataBits, nHalfStopBits, parity, value)) return kIOReturnUnsupported;
@@ -79,18 +84,27 @@ kern_return_t IMPL(EntregaSerialDriver, HwProgramMCR) {
 }
 kern_return_t IMPL(EntregaSerialDriver, HwSendBreak) { return command(ivars->interface, 0x0c, sendBreak); }
 // These remaining hooks require additional manufacturer mapping.
-kern_return_t IMPL(EntregaSerialDriver, HwGetModemStatus) { return kIOReturnUnsupported; }
+kern_return_t IMPL(EntregaSerialDriver, HwGetModemStatus) {
+    if (!cts || !dsr || !ri || !dcd) return kIOReturnBadArgument;
+    const uint32_t status = __atomic_load_n(&ivars->modemStatus, __ATOMIC_ACQUIRE);
+    if (!(status & 0x100)) return kIOReturnNotReady;
+    *cts = status & 0x10; *dsr = status & 0x20;
+    *ri = status & 0x40; *dcd = status & 0x80;
+    return kIOReturnSuccess;
+}
 kern_return_t IMPL(EntregaSerialDriver, HwResetFIFO) { return kIOReturnUnsupported; }
 kern_return_t IMPL(EntregaSerialDriver, HwProgramLatencyTimer) { return kIOReturnUnsupported; }
 kern_return_t IMPL(EntregaSerialDriver, HwProgramFlowControl) {
     uint16_t control;
-    if (!Entrega::flowControl(arg, control)) return kIOReturnUnsupported;
+    if (!Entrega::flowControl(arg, xon, xoff, control)) return kIOReturnUnsupported;
     return command(ivars->interface, 0x10, control);
 }
 
 void EntregaSerialDriver::handleInterruptPacket(const uint8_t* packet, uint32_t size) {
-    Entrega::LineErrors errors;
-    if (!Entrega::lineErrors(packet, size, errors)) return;
-    if (errors.overrun || errors.framing || errors.parity)
-        RxError(errors.overrun, false, errors.framing, errors.parity);
+    Entrega::InterruptStatus status;
+    if (!Entrega::interruptStatus(packet, size, status)) return;
+    __atomic_store_n(&ivars->modemStatus, uint32_t(packet[3]) | 0x100, __ATOMIC_RELEASE);
+    SetModemStatus(status.cts, status.dsr, status.ri, status.dcd);
+    if (status.overrun || status.framing || status.parity || status.gotBreak)
+        RxError(status.overrun, status.gotBreak, status.framing, status.parity);
 }

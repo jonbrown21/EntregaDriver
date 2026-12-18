@@ -10,6 +10,6 @@ Outstanding before a public binary release:
 - Notarization credentials (App Store Connect API key or a local notarytool keychain profile).
 - Documented distribution terms or a legally usable alternative for the original manufacturer startup data. These bytes are not included in source control.
 - Install the complete package with administrator authorization, approve the extension, physically unplug/replug the adapter, and verify the serial port with TakeTwo closed.
-- Hardware flow control/modem-status implementation and peripheral coverage beyond the demonstrated serial modes. Do not call unsupported features verified.
+- Physical coverage of the implemented RTS/CTS, standard XON/XOFF and modem-status paths beyond offline firmware mapping. Optional automatic DTR/DSR, custom software-flow characters, FIFO purge and programmable latency remain explicitly unsupported.
 
 The release workflow is manual, signs and notarizes supplied production artifacts, and creates a draft prerelease. Keep the draft unpublished until acceptance is complete. Private images, signing material, personal camera files, research captures, test scripts, and AI instruction files do not belong in the repositories.

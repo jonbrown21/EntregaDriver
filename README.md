@@ -30,9 +30,9 @@ A printer, modem, camera, or other peripheral still needs compatible software, w
 | Standard serial-port open and baud configuration | Verified at 300, 1200, 2400, 4800, 9600, 19200, 38400, 57600, 115200 |
 | Camera data transfers | Verified at 9600–57600 on QuickTake 150 |
 | Data bits, parity, stop bits, DTR/RTS, break | Implemented from original host-driver mapping; electrical coverage is incomplete |
-| CTS output and DTR input flow control | Source-mapped implementation; offline-tested, not electrically verified |
-| Parity/framing/overrun reporting | Manufacturer interrupt format implemented and offline-tested |
-| Automatic RTS, software flow control, modem inputs, FIFO reset, latency | Still unsupported; requests are not silently acknowledged |
+| RTS/CTS and standard XON/XOFF flow control | Firmware-mapped implementation; offline-tested, not electrically verified |
+| CTS/DSR/RI/DCD inputs and parity/framing/overrun/break reporting | Manufacturer interrupt format implemented and offline-tested |
+| Automatic DTR/DSR flow, custom XON/XOFF characters, FIFO purge, programmable latency | Not exposed by this U1-D8 implementation; unsupported requests are explicitly rejected |
 | Cold plug after installing the unified package | Final physical acceptance pending |
 | Other Entrega models / generic printer or modem interoperability | Not tested |
 
