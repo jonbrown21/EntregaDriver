@@ -52,7 +52,7 @@ def main():
     parser.add_argument("--application-identity", required=True)
     parser.add_argument("--installer-identity", required=True)
     parser.add_argument("--keychain", type=Path)
-    parser.add_argument("--development", action="store_true", help="Allow a development-signed extension for this registered Mac only")
+    parser.add_argument("--development", action="store_true", help="Build a testing package without distribution-profile validation; requires a development-compatible test system")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     keychain_args = ["--keychain", str(args.keychain)] if args.keychain else []
@@ -146,7 +146,7 @@ set -eu
         run("pkgutil", "--check-signature", args.output.resolve())
     print(f"Created {args.output}. Open Entrega Driver Manager after installation to approve the driver.")
     if args.development:
-        print("LOCAL DEVELOPMENT PACKAGE: not a public release or notarized distribution.")
+        print("TESTING PACKAGE: distribution profiles were not validated; not a notarized distribution.")
 
 
 if __name__ == "__main__":

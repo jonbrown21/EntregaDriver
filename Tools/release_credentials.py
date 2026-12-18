@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
 """Prepare a temporary GitHub-hosted runner keychain. Never print credentials."""
-import base64, json, os, pathlib, plistlib, secrets, subprocess
+import argparse, base64, json, os, pathlib, plistlib, secrets, subprocess
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--signing-only', action='store_true', help='Prepare signing keys without notarization credentials for a testing release')
+args = parser.parse_args()
 if os.environ.get('GITHUB_ACTIONS') != 'true' or os.environ.get('RUNNER_ENVIRONMENT') != 'github-hosted':
     raise SystemExit('Signing setup runs only on a GitHub-hosted Actions runner; no local keychain was accessed.')
-required = ['SIGNING_P12_BASE64', 'SIGNING_P12_PASSWORD', 'APPLE_ID',
-            'APPLE_APP_SPECIFIC_PASSWORD', 'APPLE_TEAM_ID']
+required = ['SIGNING_P12_BASE64', 'SIGNING_P12_PASSWORD', 'APPLE_TEAM_ID']
+if args.signing_only:
+    required += ['INSTALLER_P12_BASE64']
+else:
+    required += ['APPLE_ID', 'APPLE_APP_SPECIFIC_PASSWORD']
 if 'DRIVER_PROFILE_BASE64' in os.environ:
     required += ['DRIVER_PROFILE_BASE64', 'MANAGER_PROFILE_BASE64', 'INSTALLER_P12_BASE64']
 missing = [name for name in required if not os.environ.get(name, '').strip()]
@@ -56,11 +62,12 @@ if os.environ.get('INSTALLER_P12_BASE64'):
 run('security','set-key-partition-list','-S','apple-tool:,apple:,codesign:','-s','-k',password,str(keychain))
 # Only ephemeral GitHub-hosted runners call this script.
 run('security','list-keychains','-d','user','-s',str(keychain))
-run('xcrun','notarytool','store-credentials','release-notary',
-    '--apple-id',os.environ['APPLE_ID'],
-    '--team-id',os.environ['APPLE_TEAM_ID'],
-    '--password',os.environ['APPLE_APP_SPECIFIC_PASSWORD'],
-    '--keychain',str(keychain))
+if not args.signing_only:
+    run('xcrun','notarytool','store-credentials','release-notary',
+        '--apple-id',os.environ['APPLE_ID'],
+        '--team-id',os.environ['APPLE_TEAM_ID'],
+        '--password',os.environ['APPLE_APP_SPECIFIC_PASSWORD'],
+        '--keychain',str(keychain))
 config={'keychain':str(keychain)}
 for keyname, (content, data) in validated_profiles.items():
     profile = write(keyname + '.provisionprofile', content)
@@ -69,4 +76,4 @@ for keyname, (content, data) in validated_profiles.items():
     folder.mkdir(parents=True, exist_ok=True)
     (folder / (data['UUID'] + '.provisionprofile')).write_bytes(content)
 (root/'config.json').write_text(json.dumps(config))
-print('Temporary signing keychain and notarization credentials prepared.')
+print('Temporary signing keychain prepared.' if args.signing_only else 'Temporary signing keychain and notarization credentials prepared.')

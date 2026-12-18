@@ -10,6 +10,8 @@
 
 Have an **Entrega U1-D8** tucked away with your old Mac cables? EntregaDriver gives this USB-to-Mini-DIN-8 adapter a standard serial port on modern macOS.
 
+**Beta development:** This driver is intended for testing on compatible Macs with **System Integrity Protection (SIP) disabled**, using Apple's documented development-testing route. This route does not require enrolling the test Mac in the maintainer's Apple Developer account. See the setup instructions below. Package installation through this route on another Mac still needs verification.
+
 Use it with software that talks to serial devices. [TakeTwo](https://github.com/jonbrown21/TakeTwo), a photo-transfer app for Apple QuickTake cameras, is one example—not a requirement. The driver operates independently of the photo app.
 
 ## Is this the driver for your adapter?
@@ -20,7 +22,20 @@ Your peripheral still needs the right cable, serial settings, and compatible app
 
 ## Download and setup
 
-The development installer release has been withdrawn. No public installer is currently offered. [BUILDING.md](BUILDING.md) describes source compilation and the separate signing requirements for running your own development build.
+Download the [0.1.0 beta 2 testing release](https://github.com/jonbrown21/EntregaDriver/releases/tag/v0.1.0-beta.2). Read its SIP-disabled testing procedure before installing.
+
+We are working on obtaining Apple's distribution entitlements so a future release can run with SIP enabled. [BUILDING.md](BUILDING.md) covers source builds.
+
+### SIP-disabled beta testing
+
+On a test Mac running macOS 13 or later:
+
+1. Start macOS Recovery. On Apple Silicon, shut down, hold the power button until startup options appear, then choose **Options → Continue**. On Intel, restart while holding **Command-R**.
+2. Choose **Utilities → Terminal**, run `csrutil disable`, and restart normally.
+3. Install the testing package and open **Entrega Driver Manager** from **Applications**. Follow its activation guide, then connect the adapter and check for its serial port.
+4. After testing, return to Recovery, run `csrutil enable` in Terminal, and restart. The development driver may no longer load with SIP restored.
+
+Disabling SIP reduces system protections; use this configuration temporarily for development testing. Apple's [testing guide](https://developer.apple.com/documentation/driverkit/debugging-and-testing-system-extensions) and [SIP instructions](https://developer.apple.com/documentation/security/disabling-and-enabling-system-integrity-protection) describe this process. `systemextensionsctl developer on` only relaxes the application-location check and is unnecessary when the manager is installed in Applications.
 
 The installer includes the driver and Entrega Driver Manager:
 

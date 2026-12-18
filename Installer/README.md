@@ -13,7 +13,7 @@ python3 Installer/build_installer.py \
   --output dist/EntregaDriver-0.1.0-beta.1.pkg
 ```
 
-`--keychain PATH` selects a dedicated signing keychain. `--development` explicitly permits a development-signed extension for a registered test Mac; such a package is not a public distribution even when its outer PKG has a Developer ID signature. Production packaging rejects development signatures/profiles.
+`--keychain PATH` selects a dedicated signing keychain. `--development` explicitly builds a testing package without requiring distribution profiles. Test systems must either satisfy development provisioning requirements or use Apple's documented validation-disabled development route. The separate GitHub Actions testing workflow uses this option and publishes the SIP-disabled setup procedure; it does not claim notarization or normal SIP-enabled installation. Production packaging rejects development signatures/profiles.
 
 After installation, open `/Applications/Entrega Driver Manager.app` and approve the driver. The manager must remain installed, but does not need to remain running. The startup service runs at boot and handles newly attached uninitialized adapters. It does not claim initialized devices or communicate with their serial peripherals. Files are root-owned under `/Library/Application Support/EntregaDriver`; the LaunchDaemon is `/Library/LaunchDaemons/org.quicktakelab.entrega-startup.plist`.
 

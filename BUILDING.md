@@ -1,6 +1,6 @@
 # Building EntregaDriver
 
-These instructions compile the source. They do not make the existing downloadable development package work on another Mac. To run a locally built driver, the developer must sign both the manager and driver with their own team and appropriate development profiles that include the test Mac. That produces a different signed build. Entering an administrator password approves activation; it does not change which Macs a provisioning profile authorizes.
+These instructions compile the source. For development with normal validation enabled, sign both the manager and driver with your own team and appropriate development profiles that include the test Mac. Apple also documents a local development route that temporarily disables validation checks; see below. Entering an administrator password approves activation; it does not change which Macs a provisioning profile authorizes.
 
 Use a current Xcode with DriverKit and Icon Composer support. The production startup service has no Python dependency; Python 3 is used for build-time packaging and optional extraction only.
 
@@ -13,6 +13,12 @@ xcodebuild -project DriverKit/EntregaSerial.xcodeproj \
 ```
 
 The command above compiles without signing and is not an installable distribution. Development signing requires your team and an appropriate DriverKit development profile. The checked-in configuration names the original development profile; override signing settings for your own team. Release configuration uses `ENTREGA_DRIVER_PROFILE` and `ENTREGA_MANAGER_PROFILE` rather than development profiles.
+
+## Local testing before distribution approval
+
+Apple explicitly supports developing and testing system extensions while entitlement requests are pending. Its [debugging and testing instructions](https://developer.apple.com/documentation/driverkit/debugging-and-testing-system-extensions) describe two separate controls: `systemextensionsctl developer on` relaxes the application-location check; disabling System Integrity Protection bypasses code-signing and notarization checks for local development. Developer mode alone does not disable all signing checks. Apple instructs developers to restore validation and test again before shipping.
+
+This is an alternative development setup, not evidence that the unsigned build command above produces a ready-to-install package. It has not been validated for this project on another Mac. No security settings are changed by the build commands. The current project targets macOS 13 or later; this route does not add support for older macOS releases.
 
 See [installer instructions](Installer/README.md) for the unified package and [release requirements](RELEASE_PLAN.md) for signing and notarization. Manufacturer startup bytes are deliberately not present in this repository. The original image is a separate packaging input validated by checksum; it is not licensed under this project's MIT license.
 
