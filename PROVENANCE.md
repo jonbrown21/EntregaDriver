@@ -1,6 +1,6 @@
 # Provenance and dependency inventory
 
-The Swift driver and C bridge were written in this project. USB request numbers, UART clock selection, original startup order and framing were recovered from the original U1-D8 PortGear drivers and checked on the physical device. The original manufacturer image is not included in this standalone package.
+The C++ DriverKit extension, Swift startup service, manager, and C bridge were written in this project. USB request numbers, UART clock selection, original startup order and framing were recovered from the original U1-D8 PortGear drivers and checked on the physical device. The original manufacturer image is not included in this source repository; installer packaging takes it as a separate input.
 
 - Original PortGear installer reference: https://www.macintoshrepository.org/39754-portgear-installer
 - Expected AnchorDriver(U1D8) data-fork SHA-256: `89bb2a35ae9defe88613cd1826efddf3634a4afff2af90af031e3a1efbc5e6b0`.
