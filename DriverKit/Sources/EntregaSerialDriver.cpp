@@ -4,6 +4,8 @@
 #include <USBDriverKit/IOUSBHostInterface.h>
 #include "EntregaSerialDriver.h"
 #include "UARTConfiguration.hpp"
+#include "InterruptStatus.hpp"
+#include "FlowControl.hpp"
 #define super IOUserUSBSerial
 struct EntregaSerialDriver_IVars { IOUSBHostInterface* interface; uint32_t clock; };
 
@@ -76,14 +78,19 @@ kern_return_t IMPL(EntregaSerialDriver, HwProgramMCR) {
     return result == kIOReturnSuccess ? command(ivars->interface, 0x0b, rts) : result;
 }
 kern_return_t IMPL(EntregaSerialDriver, HwSendBreak) { return command(ivars->interface, 0x0c, sendBreak); }
-// These hooks require additional manufacturer mapping. Never invent modem status
-// or acknowledge hardware flow control that has not actually been implemented.
+// These remaining hooks require additional manufacturer mapping.
 kern_return_t IMPL(EntregaSerialDriver, HwGetModemStatus) { return kIOReturnUnsupported; }
 kern_return_t IMPL(EntregaSerialDriver, HwResetFIFO) { return kIOReturnUnsupported; }
 kern_return_t IMPL(EntregaSerialDriver, HwProgramLatencyTimer) { return kIOReturnUnsupported; }
 kern_return_t IMPL(EntregaSerialDriver, HwProgramFlowControl) {
-    // Original host Hw_SetFlowControl calls USBSetControl(0) for no handshake.
-    // Nonzero modes need a complete, verified mapping; do not silently enable them.
-    if (arg != 0) return kIOReturnUnsupported;
-    return command(ivars->interface, 0x10, 0);
+    uint16_t control;
+    if (!Entrega::flowControl(arg, control)) return kIOReturnUnsupported;
+    return command(ivars->interface, 0x10, control);
+}
+
+void EntregaSerialDriver::handleInterruptPacket(const uint8_t* packet, uint32_t size) {
+    Entrega::LineErrors errors;
+    if (!Entrega::lineErrors(packet, size, errors)) return;
+    if (errors.overrun || errors.framing || errors.parity)
+        RxError(errors.overrun, false, errors.framing, errors.parity);
 }
