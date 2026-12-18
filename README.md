@@ -20,7 +20,7 @@ Your peripheral still needs the right cable, serial settings, and compatible app
 
 ## Download and setup
 
-Check [Releases](https://github.com/jonbrown21/EntregaDriver/releases) for installers. **A public notarized installer is not available yet.** Source is available; distribution signing, startup-data redistribution terms, and final package validation remain unfinished.
+Check [Releases](https://github.com/jonbrown21/EntregaDriver/releases) for installers. **A public notarized installer is not available yet.** The source is available now while installer release work is completed.
 
 The installer includes the driver and Entrega Driver Manager:
 
