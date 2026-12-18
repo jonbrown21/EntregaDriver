@@ -35,6 +35,5 @@ OriginalU1D8.json
 DriverKit/Manager/*.iconset/
 
 # Local development notes and legacy packaging
-DriverKit/README.md
 Installer/build_local_installer.py
 UPSTREAM_NOTES.md
